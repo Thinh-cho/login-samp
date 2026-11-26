@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dang Nhap & Dang Ky SAMP</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    width: 100vw; height: 100vh;
+    background: url('bg.jpg') no-repeat center center/cover;
+    display: flex; justify-content: center; align-items: center;
+    overflow: hidden;
+  }
+  .auth-box {
+    width: 390px;
+    background: rgba(24, 26, 42, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 28px 30px;
+    color: #fff;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.65);
+  }
+  .sub-title { font-size: 11px; color: #9aa0b8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .main-title { font-size: 24px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
+  .saved-name-badge {
+    display: inline-block;
+    background: rgba(243, 198, 143, 0.15);
+    border: 1px solid rgba(243, 198, 143, 0.4);
+    color: #f3c68f;
+    font-size: 14px; font-weight: 700;
+    padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .desc { font-size: 12.5px; color: #b8bed4; margin-bottom: 18px; line-height: 1.4; }
+  .input-group { margin-bottom: 14px; }
+  .input-label { display: block; font-size: 11px; color: #f3c68f; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; }
+  .input-group input {
+    width: 100%; padding: 12px 14px;
+    background: #10121e;
+    border: 1px solid #2b2f47;
+    border-radius: 5px;
+    color: #fff; font-size: 14px;
+    outline: none;
+  }
+  .input-group input:focus { border-color: #e8b07d; }
+  .btn-submit {
+    width: 100%; padding: 13px;
+    background: linear-gradient(90deg, #e5a973, #f2c295);
+    border: none; border-radius: 5px;
+    color: #181a2a; font-size: 14px; font-weight: 800;
+    text-transform: uppercase; cursor: pointer;
+    margin-top: 6px;
+  }
+  .switch-mode {
+    text-align: center; margin-top: 15px; font-size: 12px; color: #9aa0b8; cursor: pointer;
+  }
+  .switch-mode span { color: #f3c68f; font-weight: 700; text-decoration: underline; }
+  .error-msg { color: #ff6b6b; font-size: 12px; margin-bottom: 10px; display: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+  <div class="auth-box" id="register-box">
+    <div class="sub-title">CHAO MUNG CONG DAN MOI</div>
+    <div class="main-title">DANG KY</div>
+    <div class="desc">Dat ten nhan vat (Ho_Ten) va tao mat khau de tham gia thanh pho.</div>
+    <div class="error-msg" id="reg-err"></div>
+    <div class="input-group">
+      <label class="input-label">Ten Nhan Vat (Ho_Ten)</label>
+      <input type="text" id="reg-name" placeholder="Vi du: Nguyen_Van_A">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Tao Mat Khau</label>
+      <input type="password" id="reg-pass" placeholder="Tu 6 ky tu tro len...">
+    </div>
+    <button class="btn-submit" id="btn-reg" onclick="submitRegister()">DANG KY TAI KHOAN</button>
+    <div class="switch-mode" onclick="switchToLoginManual()">Da co tai khoan? <span>Dang nhap ngay</span></div>
+  </div>
+
+  <div class="auth-box hidden" id="login-box">
+    <div class="sub-title">CHAO MUNG TRO LAI</div>
+    <div class="main-title">DANG NHAP</div>
+    <div class="saved-name-badge" id="display-saved-name">Ten_Nhan_Vat</div>
+    <div class="desc">Nhap mat khau de vao thanh pho.</div>
+    <div class="error-msg" id="login-err"></div>
+    <div class="input-group">
+      <input type="password" id="login-pass" placeholder="Nhap mat khau...">
+    </div>
+    <button class="btn-submit" id="btn-login" onclick="submitLogin()">DANG NHAP</button>
+    <div class="switch-mode" onclick="resetToRegister()">Khong phai ban? <span>Dang ky / Doi ten khac</span></div>
+  </div>
+
+<script>
+  let currentPlayerName = localStorage.getItem('samp_saved_name') || '';
+
+  window.onload = function() {
+    if (currentPlayerName !== '') {
+      showLoginBox(currentPlayerName);
+    }
+  };
+
+  function showLoginBox(name) {
+    currentPlayerName = name;
+    document.getElementById('display-saved-name').innerText = name;
+    document.getElementById('register-box').classList.add('hidden');
+    document.getElementById('login-box').classList.remove('hidden');
+  }
+
+  function resetToRegister() {
+    document.getElementById('login-err').style.display = 'none';
+    document.getElementById('login-box').classList.add('hidden');
+    document.getElementById('register-box').classList.remove('hidden');
+  }
+
+  function switchToLoginManual() {
+    const nameInput = prompt("Nhap ten nhan vat da dang ky (VD: Nguyen_Van_A):");
+    if (nameInput && nameInput.trim().includes('_')) {
+      localStorage.setItem('samp_saved_name', nameInput.trim());
+      showLoginBox(nameInput.trim());
+    }
+  }
+
+  function showError(mode, text) {
+    const errEl = document.getElementById(mode === 'register' ? 'reg-err' : 'login-err');
+    errEl.innerText = text;
+    errEl.style.display = 'block';
+    document.getElementById('btn-login').innerText = 'DANG NHAP';
+    document.getElementById('btn-reg').innerText = 'DANG KY TAI KHOAN';
+  }
+
+  function submitRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+
+    if (name.length < 3 || !name.includes('_')) return showError('register', 'Ten nhan vat phai co dau gach duoi (VD: Nguyen_Van_A)!');
+    if (pass.length < 6) return showError('register', 'Mat khau phai co it nhat 6 ky tu!');
+
+    localStorage.setItem('samp_saved_name', name);
+    currentPlayerName = name;
+
+    document.getElementById('btn-reg').innerText = 'DANG TAO TAI KHOAN...';
+    if (typeof cef !== 'undefined') cef.emit('auth_register', name + '|' + pass);
+  }
+
+  function submitLogin() {
+    const pass = document.getElementById('login-pass').value;
+    if (pass.length < 4) return showError('login', 'Vui long nhap mat khau!');
+
+    document.getElementById('btn-login').innerText = 'DANG KIEM TRA...';
+    if (typeof cef !== 'undefined') cef.emit('auth_login', currentPlayerName + '|' + pass);
+  }
+</script>
+</body>
+</html>
